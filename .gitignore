@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Node.js dependencies and local archives
+node_modules/
+nvm.tar.gz
+
+# Local datasets and generated experiment outputs
+data/
+results/
+figures/
+logs/
+*.log
+*.pid
+
+# Local tooling and editor files
+.env
+.env.*
+.idea/
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
