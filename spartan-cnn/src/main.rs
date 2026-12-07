@@ -1,5 +1,6 @@
 mod circuit;
 mod cnn;
+mod gpu;
 mod r1cs;
 
 use std::{
@@ -63,6 +64,8 @@ enum Command {
         witness: PathBuf,
         #[arg(long)]
         proof: PathBuf,
+        #[arg(long, value_enum, default_value_t = gpu::Backend::Auto)]
+        backend: gpu::Backend,
     },
     /// Verify a proof against a public statement obtained from a trusted source.
     Verify {
@@ -165,7 +168,13 @@ fn proof_format() -> impl Options {
         .with_limit(MAX_PROOF)
 }
 
-fn prove(statement: &Statement, witness: &Witness, path: &Path) -> Result<()> {
+fn prove(
+    statement: &Statement,
+    witness: &Witness,
+    path: &Path,
+    backend: gpu::Backend,
+) -> Result<()> {
+    gpu::initialize(backend)?;
     let start = Instant::now();
     let (public, input) = decode_public(statement)?;
     let built = build_with_witness(statement, witness)?;
@@ -193,6 +202,7 @@ fn prove(statement: &Statement, witness: &Witness, path: &Path) -> Result<()> {
         &gens,
         &mut transcript(&public),
     );
+    gpu::finish(backend)?;
     let serialized = proof_format().serialize(&proof)?;
     write(path, &serialized, false)?;
     println!(
@@ -257,7 +267,13 @@ fn main() -> Result<()> {
             statement,
             witness,
             proof,
-        } => prove(&read_json(&statement)?, &read_json(&witness)?, &proof),
+            backend,
+        } => prove(
+            &read_json(&statement)?,
+            &read_json(&witness)?,
+            &proof,
+            backend,
+        ),
         Command::Verify { statement, proof } => verify(&read_json(&statement)?, &proof),
         Command::R1cs { output } => {
             let matrices = build()?.matrices;

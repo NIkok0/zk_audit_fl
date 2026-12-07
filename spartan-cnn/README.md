@@ -70,6 +70,36 @@ Coefficients are canonical 32-byte little-endian field elements, and columns
 are ordered as private wires, one constant wire, and public inputs. Proof
 serialization is tied to the locked Spartan dependency.
 
+## Prefer GPU for proving
+
+Build the CUDA plugin once on Linux with an NVIDIA GPU and the CUDA toolkit.
+Set `NVCC` if the compiler is outside `PATH`.
+
+```sh
+bash cuda/build.sh
+cargo build --release --locked
+"$bin" prove --backend auto --statement "$demo/statement.json" \
+  --witness "$demo/witness.json" --proof "$demo/cuda-proof.bin"
+"$bin" verify --statement "$demo/statement.json" --proof "$demo/cuda-proof.bin"
+```
+
+`auto` is the default. It probes the plugin against dalek and uses it for
+batches of large Ristretto MSMs when available. If the plugin is missing
+or fails, the CLI reports CPU fallback. Use `--backend cuda` to require
+successful GPU work or `--backend cpu` for a CPU-only baseline.
+`SPARTAN_CUDA_LIBRARY` can point to a trusted plugin shared library.
+Configure the visible GPU with `CUDA_VISIBLE_DEVICES`. Build sources for
+the plugin are downloaded at pinned revisions under the ignored `target/`
+directory.
+
+The CUDA path batches polynomial commitments with common bases and leaves
+the remaining proof math and verification on the CPU. The variable-time
+CUDA kernel is intended for local workloads on a trusted GPU. It has no
+side-channel isolation guarantee. Proofs retain the Spartan wire format. On the local RTX 4090, the default
+CUDA path produced the 106,368-byte proof in 5.11 s wall time, compared with
+14.29 s on CPU, using the same MNIST statement and witness. Both proofs passed
+CPU verification.
+
 ## What the verifier checks
 
 The statement supplies Poseidon commitments to the sample and label, initial
