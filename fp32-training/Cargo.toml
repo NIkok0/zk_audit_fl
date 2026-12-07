@@ -1,0 +1,12 @@
+[package]
+name = "zk-audit-fp32"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+libm = "=0.2.16"
+
+[dev-dependencies]
+sha2 = "0.10"

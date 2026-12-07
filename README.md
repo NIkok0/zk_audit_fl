@@ -42,5 +42,15 @@ Run `python run.py --help` for the remaining parameters.
 - [`src/blockchain/`](src/blockchain/) provides mock ledger operations and an optional
   EVM transaction path for gas measurements.
 
-This release covers the original hash-based audit experiment. A zero-knowledge
-prover, proof circuit, and on-chain proof verifier would be additional components.
+## Spartan CNN training proof
+
+The standalone [Spartan proof implementation](spartan-cnn/README.md) generates
+R1CS constraints and proves a complete quantized CNN forward, backward, and SGD
+step. The Python federated experiment above uses the original hash-based audit
+path. The Spartan CLI verifies proofs off chain.
+
+## FP32 MNIST training proof
+
+[The FP32 zkVM implementation](fp32-training/README.md) runs the full 28×28 CNN
+with batch cross-entropy, momentum and weight decay, and provides a separate
+guest that checks the training samples against an enrolled Merkle root.

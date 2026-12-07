@@ -369,6 +369,19 @@ class ZKAuditServer:
         )
         return round_result
 
+    def execute_proven_round(self, verifier, image_id, plans, submissions):
+        """Aggregate only client models proven against server-owned epoch plans."""
+        from src.fl.proven_round import model_digest, verify_updates
+
+        updates, rejected, audit = verify_updates(self, verifier, image_id, plans, submissions)
+        old_model_hash = compute_model_hash(self.global_model.state_dict())
+        self.publish_round()
+        accepted = list(updates)
+        if accepted:
+            self._aggregate_updates(updates, accepted, old_model_hash)
+        audit['result_digest'] = model_digest(self.global_model)
+        return {'round': self.current_round, 'accepted': accepted, 'rejected': rejected, 'audit': audit}
+
     def _verify_client_update(self, result: Dict, client_id: int) -> Tuple[bool, str]:
         '''Verify client update against various attacks.
 
